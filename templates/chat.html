@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROFESOR // DDDreaM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c0f;
+    --panel: #12151a;
+    --panel-2: #171b21;
+    --border: #232830;
+    --text: #e5e9ef;
+    --muted: #6b7684;
+    --bull: #00d97e;
+    --bear: #ff4757;
+    --amber: #f5a623;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    height: 100%;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 48px 48px;
+    background-position: -1px -1px;
+    background-attachment: fixed;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at top, rgba(10,12,15,0) 0%, var(--bg) 75%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ---------- Header ---------- */
+  header {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(18, 21, 26, 0.85);
+    backdrop-filter: blur(6px);
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+  .brand .mark {
+    color: var(--bull);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+  }
+  .brand h1 {
+    font-size: 17px;
+    font-weight: 600;
+    margin: 0;
+    letter-spacing: 0.01em;
+  }
+  .brand .sub {
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+  }
+
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .status .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--bull);
+    display: inline-block;
+    margin-right: 6px;
+    box-shadow: 0 0 6px var(--bull);
+    animation: pulse 2s infinite ease-in-out;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+  .status .chip {
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: var(--panel-2);
+  }
+  .status .chip b { color: var(--text); }
+
+  /* ---------- Chat log ---------- */
+  main {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    overflow-y: auto;
+    padding: 28px 0 12px;
+  }
+
+  .log {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .empty-state {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.8;
+    border: 1px dashed var(--border);
+    border-radius: 4px;
+    padding: 20px;
+    margin-top: 12px;
+  }
+  .empty-state .tag { color: var(--amber); }
+
+  .msg { display: flex; flex-direction: column; gap: 6px; }
+  .msg-meta {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .msg.user .msg-meta { color: var(--bull); }
+  .msg.assistant .msg-meta { color: var(--amber); }
+
+  .bubble {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14.5px;
+    line-height: 1.65;
+    padding: 14px 16px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    white-space: pre-wrap;
+  }
+  .msg.user .bubble {
+    background: var(--panel-2);
+    border-left: 2px solid var(--bull);
+  }
+  .msg.assistant .bubble {
+    background: var(--panel);
+    border-left: 2px solid var(--amber);
+  }
+
+  .sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .source-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--bull);
+    background: rgba(0, 217, 126, 0.07);
+    border: 1px solid rgba(0, 217, 126, 0.25);
+    border-radius: 3px;
+    padding: 4px 8px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .source-pill:hover { background: rgba(0, 217, 126, 0.15); }
+  .source-pill::before { content: "▲"; font-size: 8px; }
+
+  .error-bubble {
+    color: var(--bear);
+    border-left: 2px solid var(--bear) !important;
+    background: rgba(255, 71, 87, 0.06) !important;
+  }
+
+  .thinking {
+    color: var(--muted);
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .thinking .cursor { animation: pulse 1s infinite; color: var(--amber); }
+
+  /* ---------- Input ticket ---------- */
+  footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--border);
+    background: rgba(18, 21, 26, 0.85);
+    backdrop-filter: blur(6px);
+    padding: 16px 24px 20px;
+  }
+  .ticket {
+    max-width: 760px;
+    margin: 0 auto;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--panel-2);
+    display: flex;
+    align-items: center;
+    padding: 4px 4px 4px 14px;
+  }
+  .ticket .label {
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    margin-right: 10px;
+    white-space: nowrap;
+  }
+  .ticket input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+    padding: 12px 6px;
+  }
+  .ticket input::placeholder { color: var(--muted); }
+  .ticket button {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: #0a0c0f;
+    background: var(--amber);
+    border: none;
+    border-radius: 3px;
+    padding: 11px 16px;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+  }
+  .ticket button:hover { opacity: 0.85; }
+  .ticket button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  main::-webkit-scrollbar { width: 8px; }
+  main::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="mark">///</span>
+    <h1>PROFESOR</h1>
+    <span class="sub">DDDreaM · RAG DE TRADERS</span>
+  </div>
+  <div class="status">
+    <span><span class="dot"></span>online</span>
+    <span class="chip">chunks indexados: <b id="chunk-count">{{ total_chunks }}</b></span>
+  </div>
+</header>
+
+<main>
+  <div class="log" id="log">
+    <div class="empty-state" id="empty-state">
+      <span class="tag">&gt;</span> Pregúntale algo al profesor sobre gap & go, VWAP, reciclaje,
+      gestión de riesgo, o cualquier concepto que hayan tratado tus traders indexados.<br><br>
+      <span class="tag">&gt;</span> Las respuestas se basan solo en los vídeos que hayas indexado,
+      y cada una viene con enlaces directos al minuto exacto del vídeo de origen.
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="ticket">
+    <span class="label">PREGUNTA ▸</span>
+    <input type="text" id="pregunta-input" placeholder="ej: ¿cómo gestionan el stop en un gap and go?" autofocus>
+    <button id="enviar-btn" onclick="enviarPregunta()">ENVIAR ▸</button>
+  </div>
+</footer>
+
+<script>
+const log = document.getElementById('log');
+const input = document.getElementById('pregunta-input');
+const boton = document.getElementById('enviar-btn');
+const emptyState = document.getElementById('empty-state');
+
+function horaActual() {
+  const d = new Date();
+  return d.toTimeString().slice(0, 8);
+}
+
+function escaparHTML(texto) {
+  const div = document.createElement('div');
+  div.textContent = texto;
+  return div.innerHTML;
+}
+
+function agregarMensajeUsuario(texto) {
+  emptyState.style.display = 'none';
+  const div = document.createElement('div');
+  div.className = 'msg user';
+  div.innerHTML = `
+    <div class="msg-meta">▸ TÚ · ${horaActual()}</div>
+    <div class="bubble">${escaparHTML(texto)}</div>
+  `;
+  log.appendChild(div);
+  main_scroll();
+}
+
+function agregarPensando() {
+  const div = document.createElement('div');
+  div.className = 'msg assistant';
+  div.id = 'thinking-msg';
+  div.innerHTML = `
+    <div class="msg-meta">▸ PROFESOR · ${horaActual()}</div>
+    <div class="thinking">buscando en la base de conocimiento<span class="cursor">_</span></div>
+  `;
+  log.appendChild(div);
+  main_scroll();
+}
+
+function quitarPensando() {
+  const el = document.getElementById('thinking-msg');
+  if (el) el.remove();
+}
+
+function agregarRespuesta(texto, fuentes) {
+  const pills = fuentes.map(f =>
+    `<a class="source-pill" href="${f.url}" target="_blank">${f.video_id} · ${f.timestamp}</a>`
+  ).join('');
+
+  const div = document.createElement('div');
+  div.className = 'msg assistant';
+  div.innerHTML = `
+    <div class="msg-meta">▸ PROFESOR · ${horaActual()}</div>
+    <div class="bubble">${escaparHTML(texto)}</div>
+    <div class="sources">${pills}</div>
+  `;
+  log.appendChild(div);
+  main_scroll();
+}
+
+function agregarError(mensaje) {
+  const div = document.createElement('div');
+  div.className = 'msg assistant';
+  div.innerHTML = `
+    <div class="msg-meta">▸ ERROR · ${horaActual()}</div>
+    <div class="bubble error-bubble">${escaparHTML(mensaje)}</div>
+  `;
+  log.appendChild(div);
+  main_scroll();
+}
+
+function main_scroll() {
+  const main = document.querySelector('main');
+  main.scrollTop = main.scrollHeight;
+}
+
+async function enviarPregunta() {
+  const pregunta = input.value.trim();
+  if (!pregunta) return;
+
+  agregarMensajeUsuario(pregunta);
+  input.value = '';
+  boton.disabled = true;
+  agregarPensando();
+
+  try {
+    const resp = await fetch('/api/preguntar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pregunta })
+    });
+    const data = await resp.json();
+
+    quitarPensando();
+
+    if (!resp.ok) {
+      agregarError(data.error || 'Error desconocido');
+    } else {
+      agregarRespuesta(data.respuesta, data.fuentes || []);
+    }
+  } catch (e) {
+    quitarPensando();
+    agregarError('No se pudo conectar con el servidor: ' + e.message);
+  } finally {
+    boton.disabled = false;
+    input.focus();
+  }
+}
+
+input.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') enviarPregunta();
+});
+</script>
+
+</body>
+</html>

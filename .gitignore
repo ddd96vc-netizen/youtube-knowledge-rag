@@ -1,0 +1,59 @@
+# ============================================
+# DATOS — nunca se suben al repositorio
+# ============================================
+# Transcripciones descargadas (contenido de terceros con copyright)
+transcripciones/
+
+# Base de datos vectorial (pesada y contiene el mismo texto)
+chroma_db/
+
+# Estado del pipeline
+autores.json
+videos_descartados.txt
+urls_canal_detectadas.txt
+urls_pendientes.txt
+
+# Historial de consultas (puede contener contenido de las transcripciones)
+historial_preguntas.json
+
+# Informes generados
+respuestas_*.md
+
+# ============================================
+# SECRETOS — jamás
+# ============================================
+.env
+*.key
+secrets.*
+
+# ============================================
+# PYTHON
+# ============================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+.venv/
+build/
+dist/
+*.egg-info/
+
+# ============================================
+# ENTORNO / EDITOR
+# ============================================
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Caché de modelos de HuggingFace (si se descarga en el proyecto)
+.cache/
+
+# Documentos de trabajo personales
+GUIA.md
+reciclaje.md
